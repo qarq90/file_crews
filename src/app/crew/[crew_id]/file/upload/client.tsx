@@ -45,22 +45,21 @@ export default function Client() {
 
     const submitHandler = async () => {
         setUploading(true);
-        await Promise.all(
-            selectedFiles.map(async (file) => {
-                try {
+        try {
+            await Promise.all(
+                selectedFiles.map(async (file) => {
                     const pinataResult: PinataInsert = await uploadToPinata(file);
                     const supabaseResult = await insertFileRow(crew?.crew_id?.toString() ?? "", file, pinataResult);
                     if (supabaseResult.status) {
-                        setUploading(false);
                     }
-                } catch (e) {
-                    console.log("Something went wrong: ", e);
-                } finally {
-                    router.push(`/crew/${crew?.crew_id}`)
-                    setUploading(false);
-                }
-            })
-        );
+                })
+            );
+            router.push(`/crew/${crew?.crew_id}`);
+        } catch (e) {
+            console.log("Something went wrong: ", e);
+        } finally {
+            setUploading(false);
+        }
     };
 
     if (loading) return (
